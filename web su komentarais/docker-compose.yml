@@ -1,0 +1,53 @@
+services:
+  # Duomenų bazės servisas
+  db:
+    image: mysql:5.7
+    container_name: wp-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - web-net
+
+  # WordPress servisas
+  wordpress:
+    image: wordpress
+    container_name: wp-site
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: user
+      WORDPRESS_DB_PASSWORD: password
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp_data:/var/www/html
+    networks:
+      - web-net
+
+  # Ansible servisas
+  ansible-server:
+    build: ./ansible
+    container_name: ansible-server
+    command: tail -f /dev/null
+    volumes:
+      - ./ansible:/ansible
+    networks:
+      - web-net
+
+# Tinklas leidžia konteineriams bendrauti tarpusavyje per pavadinimus
+networks:
+  web-net:
+    driver: bridge
+
+volumes:
+  db_data:
+  wp_data:

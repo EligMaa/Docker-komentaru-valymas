@@ -1,0 +1,4 @@
+paleisti konteinerius: docker compose up -d
+Sustabdyti: docker compose down
+Peržiūrėti logus: docker compose logs -f
+Perkrauti (jei kažką pakeitei faile): docker compose up -d --build

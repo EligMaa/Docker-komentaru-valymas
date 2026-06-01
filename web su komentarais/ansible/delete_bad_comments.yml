@@ -1,0 +1,54 @@
+- hosts: localhost
+  connection: local
+  vars:
+    db_host: "wp-db"
+    db_user: "user"
+    db_password: "password"
+    db_name: "wordpress"
+    # Sąrašas su keiksmažodžiais
+    bad_words:
+      - 'velnias'
+      - 'išgama'
+      - 'isgama'
+      - 'šūdas'
+      - 'sudas'
+      - "nx"
+      - "kurva"
+      - 'pizda'
+      - 'kvail'
+      - 'durn'
+      - 'pyd'
+      - 'pyder'
+      - 'nach'
+      - 'nx'
+      - 'bjaur'
+      - 'šūd'
+      - 'sud'
+      - 'kurv'
+      - 'kaly'
+      - 'byb'
+      - 'pizd'
+      - 'jeb'
+      - 'yban'
+      - 'ruse'
+      - 'rusai'
+      - 'padl'
+      - 'gandon'
+      - 'kalė'
+      - 'kalės'
+      - 'debil'
+      - 'durn'
+      - 'lop'
+      - 'išgama'
+      - 'prakeikt'
+      - 'gyvat'
+      - 'nuopiš'
+      
+  tasks:
+    - name: Ištrinti komentarus su keiksmažodžiais
+      shell: |
+        mysql -h {{ db_host }} -u {{ db_user }} -p{{ db_password }} {{ db_name }} \
+        --default-character-set=utf8mb4 \
+        -e "DELETE FROM wp_comments WHERE LOWER(comment_content) LIKE LOWER('%{{ item }}%');"
+      loop: "{{ bad_words }}"
+
